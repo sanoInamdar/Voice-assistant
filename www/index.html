@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jarvis - Voice Assistant Chatbot</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background-color: #2e1065;
+        color: #fff;
+      }
+
+      h1 {
+        text-align: center;
+        color: #c084fc;
+      }
+
+      #chatbox {
+        width: 100%;
+        max-width: 600px;
+        height: 300px;
+        margin: 20px auto;
+        padding: 20px;
+        background-color: #1a1a1a;
+        border-radius: 10px;
+        overflow-y: scroll;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      .message {
+        margin: 10px 0;
+        display: flex;
+        align-items: flex-start;
+      }
+
+      .user-message {
+        justify-content: flex-end;
+      }
+
+      .message .bubble {
+        max-width: 75%;
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 16px;
+        line-height: 1.4;
+      }
+
+      .user-message .bubble {
+        background-color: #007bff;
+        color: #fff;
+        border-top-right-radius: 0;
+      }
+
+      .assistant-message .bubble {
+        background-color: #6a6a6a;
+        color: #fff;
+        border-top-left-radius: 0;
+      }
+
+      .input-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 20px;
+        gap: 10px;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .input-box {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+        border-radius: 5px;
+        overflow: hidden;
+        background-color: #fff;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 10px 40px 10px 10px;
+        border: none;
+        outline: none;
+        font-size: 16px;
+      }
+
+      .mic {
+        position: absolute;
+        right: 0px;
+        background-color: transparent;
+        border: none;
+        cursor: pointer;
+      }
+
+      .mic img {
+        height: 25px;
+        transition: opacity 0.4s;
+      }
+
+      .mic:hover img {
+        opacity: 0.7;
+      }
+
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+        color: #fff;
+        background-color: #007bff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+
+      button:hover {
+        background-color: #0056b3;
+      }
+    </style>
+
+    <script>
+      function appendMessage(content, isUser = false) {
+        const chatbox = document.getElementById("chatbox");
+
+        const message = document.createElement("div");
+        message.classList.add("message", isUser ? "user-message" : "assistant-message");
+
+        const bubble = document.createElement("div");
+        bubble.classList.add("bubble");
+        bubble.innerText = content;
+
+        message.appendChild(bubble);
+        chatbox.appendChild(message);
+        chatbox.scrollTop = chatbox.scrollHeight;
+      }
+
+      function submitCommand() {
+        const userCommand = document.getElementById("commandInput").value;
+        if (userCommand.trim()) {
+          appendMessage(userCommand, true);
+          document.getElementById("commandInput").value = "";
+
+          eel.process_command(userCommand)(function (response) {
+            appendMessage(response);
+          });
+        } else {
+          alert("Please enter a command.");
+        }
+      }
+
+      function startListening() {
+        eel.process_command()(function (response) {
+          appendMessage(response);
+        });
+      }
+    </script>
+  </head>
+
+  <body>
+    <h1>Jarvis - Voice Assistant Chatbot</h1>
+
+    <div id="chatbox"></div>
+
+    <div class="input-container">
+      <div class="input-box">
+        <input type="text" id="commandInput" placeholder="Type your command here..." />
+        <button class="mic" onclick="startListening()">
+          <img src="mic-removebg-preview.png" alt="Start Listening" />
+        </button>
+      </div>
+      <button onclick="submitCommand()">Submit</button>
+    </div>
+
+    <script src="/eel.js"></script>
+  </body>
+</html>
